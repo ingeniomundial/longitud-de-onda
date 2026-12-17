@@ -5,11 +5,35 @@
   var SPECTRA = window.SPECTRA;
   var KEY = 'longitud-de-onda.v1';
 
+  var SCORE_COLORS = { 4: '#b7e36a', 3: '#ffd166', 2: '#ff9f5b', 0: '#ff6b81' };
+  var TEAM_COLORS = ['#6cc4ff', '#ff8fb1', '#b39bff', '#ffd166'];
+  var DEFAULT_PALETTE = { a: '#c3ef72', b: '#b39bff' };
+
   var S = null;                                   // la partida en curso
   var ui = { sound: true, dragging: false, lastTick: 0 };
   var el = {};
 
   function $(id) { return document.getElementById(id); }
+
+  /* ================= color de la ronda ================= */
+  function rgba(hex, alpha) {
+    var h = String(hex || '').replace('#', '');
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    var n = parseInt(h, 16);
+    if (isNaN(n)) return 'rgba(255,255,255,' + alpha + ')';
+    return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + alpha + ')';
+  }
+
+  function applyPalette(spectrum) {
+    var p = (spectrum && window.PALETTES && window.PALETTES[spectrum.p]) || DEFAULT_PALETTE;
+    var st = document.documentElement.style;
+    st.setProperty('--pa', p.a);
+    st.setProperty('--pb', p.b);
+    st.setProperty('--pa-18', rgba(p.a, 0.18));
+    st.setProperty('--pa-28', rgba(p.a, 0.30));
+    st.setProperty('--pb-16', rgba(p.b, 0.16));
+    st.setProperty('--pb-28', rgba(p.b, 0.30));
+  }
 
   /* ================= guardado ================= */
   function save() {
@@ -157,15 +181,18 @@
     node.hidden = false;
   }
 
-  function paintBand(edge, mid, core, center) {
+  function paintBand(plate, edge, mid, core, center) {
     var b = L.bandFor(center);
+    setSpan(plate, b.edge);
     setSpan(edge, b.edge);
     setSpan(mid, b.mid);
     setSpan(core, b.core);
   }
 
-  function hideBand(edge, mid, core) {
-    [edge, mid, core].forEach(function (n) { if (n) n.hidden = true; });
+  function hideBand() {
+    for (var i = 0; i < arguments.length; i++) {
+      if (arguments[i]) arguments[i].hidden = true;
+    }
   }
 
   function renderScores() {
@@ -173,12 +200,16 @@
     box.innerHTML = '';
     if (!S) return;
     S.teams.forEach(function (t, i) {
+      var tc = TEAM_COLORS[i % TEAM_COLORS.length];
       var c = document.createElement('div');
       c.className = 'team-pill' + (i === S.psychic ? ' on' : '');
+      c.style.setProperty('--tc', tc);
+      var dot = document.createElement('i');
       var nm = document.createElement('span');
       nm.textContent = t.name;
       var pts = document.createElement('b');
       pts.textContent = String(t.score);
+      c.appendChild(dot);
       c.appendChild(nm);
       c.appendChild(pts);
       box.appendChild(c);
@@ -198,9 +229,10 @@
     el.bar.hidden = !S || S.phase === 'handoff';
     el.handoff.hidden = !(S && S.phase === 'handoff');
 
-    if (!S) { show('home'); return; }
+    if (!S) { applyPalette(null); show('home'); return; }
 
     renderScores();
+    applyPalette(S.spectrum);
 
     if (S.phase === 'handoff') {
       el.handoffKicker.textContent = 'Ronda ' + S.round;
@@ -210,7 +242,7 @@
       el.clueKicker.textContent = 'Ronda ' + S.round + ' · ' + S.teams[S.psychic].name;
       el.cluePoleA.textContent = S.spectrum.a;
       el.cluePoleB.textContent = S.spectrum.b;
-      paintBand(el.clueEdge, el.clueMid, el.clueCore, S.center);
+      paintBand(el.cluePlate, el.clueEdge, el.clueMid, el.clueCore, S.center);
       el.cluePin.style.setProperty('--pos', S.center);
       el.clueInput.value = S.clue;
       el.btnClueDone.disabled = !S.clue.trim();
@@ -229,14 +261,15 @@
     } else if (S.phase === 'reveal') {
       var g = S.gain;
       el.gain.textContent = g > 0 ? '+' + g : '0';
-      el.gain.classList.toggle('zero', g === 0);
+      el.gain.style.setProperty('--gain-color', SCORE_COLORS[g] || SCORE_COLORS[0]);
+      el.revNeedle.style.setProperty('--nc', SCORE_COLORS[g] || SCORE_COLORS[0]);
       el.gainLine.textContent = g === 4 ? 'En el centro. Punto redondo.'
         : g === 3 ? 'Dentro de la banda, muy cerca.'
         : g === 2 ? 'En el borde de la banda.'
         : 'Fuera. La banda estaba en otro sitio.';
       el.revPoleA.textContent = S.spectrum.a;
       el.revPoleB.textContent = S.spectrum.b;
-      paintBand(el.revEdge, el.revMid, el.revCore, S.center);
+      paintBand(el.revPlate, el.revEdge, el.revMid, el.revCore, S.center);
       setNeedle(S.guess, true);
       var b = L.bandFor(S.center);
       el.revDetail.textContent = 'Aguja en ' + L.pct(S.guess) + ' % · banda ' +
@@ -257,6 +290,7 @@
         el.winTitle.appendChild(document.createTextNode('Gana '));
         var sp = document.createElement('span');
         sp.textContent = winners[0].t.name;
+        sp.style.setProperty('--win-color', TEAM_COLORS[winners[0].i % TEAM_COLORS.length]);
         el.winTitle.appendChild(sp);
       }
       el.winSub.textContent = winners.length > 1
@@ -267,6 +301,7 @@
       sorted.forEach(function (x, pos) {
         var row = document.createElement('div');
         row.className = 'rank-row' + (pos === 0 ? ' first' : '');
+        row.style.setProperty('--tc', TEAM_COLORS[x.i % TEAM_COLORS.length]);
         var p = document.createElement('span');
         p.className = 'rr-pos';
         p.textContent = String(pos + 1);
@@ -358,6 +393,7 @@
       row.className = 'srow name-row';
       var idx = document.createElement('span');
       idx.className = 'idx';
+      idx.style.setProperty('--tc', TEAM_COLORS[i % TEAM_COLORS.length]);
       idx.textContent = String(i + 1);
       var input = document.createElement('input');
       input.className = 'rin';
@@ -397,12 +433,12 @@
   function cache() {
     ['bar', 'scores', 'btnSound', 'btnQuit', 'btnNew', 'btnRules',
       'segTeams', 'segTarget', 'names', 'btnStart', 'btnBack',
-      'clueKicker', 'cluePoleA', 'cluePoleB', 'clueEdge', 'clueMid', 'clueCore', 'cluePin',
+      'clueKicker', 'cluePoleA', 'cluePoleB', 'cluePlate', 'clueEdge', 'clueMid', 'clueCore', 'cluePin',
       'clueInput', 'btnClueDone',
       'handoff', 'handoffKicker', 'handoffName', 'handoffGo',
       'guessKicker', 'guessClue', 'guessPoleA', 'guessPoleB', 'dial', 'needle',
       'guessEdge', 'guessMid', 'guessCore', 'btnLock',
-      'gain', 'gainLabel', 'gainLine', 'revPoleA', 'revPoleB', 'revEdge', 'revMid', 'revCore',
+      'gain', 'gainLabel', 'gainLine', 'revPoleA', 'revPoleB', 'revPlate', 'revEdge', 'revMid', 'revCore',
       'revNeedle', 'revDetail', 'revClue', 'btnNext', 'btnUndo',
       'winTitle', 'winSub', 'winBoard', 'btnAgain', 'btnHome',
       'rules', 'sheetBack', 'btnCloseRules', 'confetti'
