@@ -245,7 +245,6 @@
       paintBand(el.cluePlate, el.clueEdge, el.clueMid, el.clueCore, S.center);
       el.cluePin.style.setProperty('--pos', S.center);
       el.clueInput.value = S.clue;
-      el.btnClueDone.disabled = !S.clue.trim();
       show('clue');
     } else if (S.phase === 'guess') {
       var others = S.teams.filter(function (t, i) { return i !== S.psychic; })
@@ -253,6 +252,7 @@
       el.guessKicker.textContent = 'Ronda ' + S.round + ' · adivinan ' +
         (others.length === 1 ? others[0] : others.join(' y '));
       el.guessClue.textContent = S.clue;
+      el.guessClue.hidden = !S.clue;
       el.guessPoleA.textContent = S.spectrum.a;
       el.guessPoleB.textContent = S.spectrum.b;
       hideBand(el.guessEdge, el.guessMid, el.guessCore);
@@ -275,6 +275,7 @@
       el.revDetail.textContent = 'Aguja en ' + L.pct(S.guess) + ' % · banda ' +
         L.pct(b.edge[0]) + '–' + L.pct(b.edge[1]) + ' %';
       el.revClue.textContent = S.clue;
+      el.revClue.hidden = !S.clue;
       el.btnUndo.hidden = !S.snapshot;
       show('reveal');
     } else if (S.phase === 'win') {
@@ -447,8 +448,8 @@
 
   function giveClue() {
     if (!S || S.phase !== 'clue') return;
+    // La pista es opcional: si no hay texto, se dice en voz alta.
     var txt = (el.clueInput.value || '').trim();
-    if (!txt) return;
     S.clue = txt.slice(0, 60);
     S.guess = 0.5;
     S.phase = 'guess';
@@ -493,11 +494,10 @@
 
     el.clueInput.addEventListener('input', function () {
       S.clue = el.clueInput.value;
-      el.btnClueDone.disabled = !S.clue.trim();
       save();
     });
     el.clueInput.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' && S.clue.trim()) { e.preventDefault(); giveClue(); }
+      if (e.key === 'Enter') { e.preventDefault(); giveClue(); }
     });
 
     el.btnClueDone.addEventListener('click', giveClue);

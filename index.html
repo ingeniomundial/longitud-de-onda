@@ -8,7 +8,7 @@
 <meta name="description" content="Un espectro entre dos extremos, una pista y una aguja. Adivina dónde cae.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="favicon.svg">
-<link rel="stylesheet" href="styles.css?v=4">
+<link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
 <div class="bokeh" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -88,13 +88,13 @@
         <div class="zone z-core" id="clueCore"></div>
         <div class="pin" id="cluePin"></div>
       </div>
-      <div class="legend"><i class="k4"></i>4<i class="k3"></i>3<i class="k2"></i>2</div>
+      <div class="legend"><i class="k4"></i>4<i class="k3"></i>3<i class="k2"></i>2<span class="lg-note">tramos iguales · fuera 0</span></div>
     </div>
-    <p class="explainer small">Escribe una pista que caiga dentro de la banda. Que no la vea nadie más.</p>
+    <p class="explainer small">Una pista que caiga dentro de la banda. Que no la vea nadie más.</p>
     <input class="clue-input" id="clueInput" type="text" maxlength="60" autocomplete="off"
-           autocapitalize="sentences" placeholder="Tu pista…" aria-label="Tu pista">
+           autocapitalize="sentences" placeholder="Escríbela aquí o dila en voz alta" aria-label="Tu pista (opcional)">
     <div class="actions">
-      <button class="pill" id="btnClueDone" disabled>Pasa el móvil</button>
+      <button class="pill" id="btnClueDone">Pasa el móvil</button>
     </div>
   </section>
 
@@ -178,20 +178,20 @@
     <div class="sheet-list">
       <ol class="rules">
         <li>Un equipo hace de <b>psíquico</b>. Solo él mira la pantalla: ve los dos extremos del espectro y una banda escondida.</li>
-        <li>Escribe una pista que caiga <b>dentro de la banda</b> y pasa el móvil.</li>
+        <li>Di una pista que caiga <b>dentro de la banda</b>: escríbela o dila en voz alta. Luego pasa el móvil.</li>
         <li>El resto ve el espectro y la pista, pero no la banda. Arrastra la aguja hasta donde crea que cae.</li>
-        <li>Se revela: <b>4 puntos</b> si dais en el centro, <b>3</b> en el medio, <b>2</b> en el borde y <b>0</b> si os salís.</li>
+        <li>Se revela. La banda son <b>tres tramos del mismo ancho</b>: <b>4 puntos</b> en el del centro, <b>3</b> en el de al lado, <b>2</b> en el de fuera y <b>0</b> si os salís.</li>
         <li>Gana el primero que llega a los puntos elegidos.</li>
       </ol>
-      <p class="po-warn">Una pista puede ser una palabra, una frase o un nombre. Cuanto más rara, más difícil.</p>
+      <p class="po-warn">Una pista puede ser una palabra, una frase o un nombre, escrita o dicha en voz alta. Cuanto más rara, más difícil.</p>
     </div>
     <button class="btn-start" id="btnCloseRules">Entendido</button>
   </div>
 </div>
 
-<script src="palettes.js?v=4"></script>
-<script src="spectra.js?v=4"></script>
-<script src="logic.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="palettes.js?v=5"></script>
+<script src="spectra.js?v=5"></script>
+<script src="logic.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

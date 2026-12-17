@@ -2,10 +2,13 @@
 (function (global) {
   'use strict';
 
-  // Mitades de cada zona, en fracción del ancho del espectro.
-  var CORE = 0.028; // zona de 4 puntos (centro)
-  var MID = 0.055;  // zona de 3 puntos
-  var EDGE = 0.085; // banda completa (zona de 2 puntos)
+  // Los tres tramos miden exactamente lo mismo: ZONE de la barra cada uno.
+  // Como van uno dentro de otro, se guardan como distancia al centro (mitades).
+  var ZONE = 0.17 / 3;      // ancho total de cada tramo (4, 3 y 2)
+  var CORE = ZONE / 2;      // mitad del tramo de 4 puntos
+  var MID = ZONE;           // mitad del tramo de 3 puntos
+  var EDGE = ZONE * 1.5;    // mitad del tramo de 2 puntos (banda completa)
+  var ZONE_PCT = ZONE * 100; // 5,67 % de la barra por tramo
 
   function clamp01(x) {
     return x < 0 ? 0 : x > 1 ? 1 : x;
@@ -57,6 +60,8 @@
   }
 
   global.WL_LOGIC = {
+    ZONE: ZONE,
+    ZONE_PCT: ZONE_PCT,
     CORE: CORE,
     MID: MID,
     EDGE: EDGE,
