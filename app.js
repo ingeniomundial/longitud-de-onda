@@ -5,7 +5,7 @@
   var SPECTRA = window.SPECTRA;
   var KEY = 'longitud-de-onda.v1';
 
-  var SCORE_COLORS = { 4: '#b7e36a', 3: '#ffd166', 2: '#ff9f5b', 0: '#ff6b81' };
+  var SCORE_COLORS = { 4: '#b7e36a', 3: '#ffc247', 2: '#ff7a5c', 0: '#ff5f7a' };
   var TEAM_COLORS = ['#6cc4ff', '#ff8fb1', '#b39bff', '#ffd166'];
   var DEFAULT_PALETTE = { a: '#c3ef72', b: '#b39bff' };
 
@@ -249,8 +249,8 @@
     } else if (S.phase === 'guess') {
       var others = S.teams.filter(function (t, i) { return i !== S.psychic; })
         .map(function (t) { return t.name; });
-      el.guessKicker.textContent = 'Ronda ' + S.round + ' · adivinan ' +
-        (others.length === 1 ? others[0] : others.join(' y '));
+      el.guessKicker.textContent = 'Ronda ' + S.round +
+        (others.length === 1 ? ' · adivina ' + others[0] : ' · adivinan ' + others.join(' y '));
       el.guessClue.textContent = S.clue;
       el.guessClue.hidden = !S.clue;
       el.guessPoleA.textContent = S.spectrum.a;
