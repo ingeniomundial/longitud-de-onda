@@ -195,7 +195,7 @@
   }
 
   function render() {
-    el.bar.hidden = !S;
+    el.bar.hidden = !S || S.phase === 'handoff';
     el.handoff.hidden = !(S && S.phase === 'handoff');
 
     if (!S) { show('home'); return; }
@@ -320,6 +320,7 @@
       if (!ui.dragging) return;
       ui.dragging = false;
       t.classList.remove('dragging');
+      save();
     }
     t.addEventListener('pointerup', end);
     t.addEventListener('pointercancel', end);
@@ -471,7 +472,6 @@
     el.btnSound.addEventListener('click', function () {
       ui.sound = !ui.sound;
       el.btnSound.setAttribute('aria-pressed', ui.sound ? 'true' : 'false');
-      el.btnSound.textContent = ui.sound ? '♪' : '✕';
       save();
       if (ui.sound) tick();
     });
@@ -501,7 +501,6 @@
     cache();
     wire();
     el.btnSound.setAttribute('aria-pressed', ui.sound ? 'true' : 'false');
-    el.btnSound.textContent = ui.sound ? '♪' : '✕';
     var saved = load();
     if (saved) { S = saved; render(); }
     else { show('home'); }
