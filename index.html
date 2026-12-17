@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Longitud de onda</title>
+<meta name="theme-color" content="#0b0b0d">
+<meta name="description" content="Un espectro entre dos extremos, una pista y una aguja. Adivina dónde cae.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="favicon.svg">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="bokeh" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div class="confetti" id="confetti" aria-hidden="true"></div>
+
+<header class="bar" id="bar" hidden>
+  <div class="teams" id="scores"></div>
+  <div class="tools">
+    <button class="x-btn" id="btnSound" aria-pressed="true" aria-label="Sonido">♪</button>
+    <button class="x-btn" id="btnQuit" aria-label="Salir de la partida">✕</button>
+  </div>
+</header>
+
+<main id="app">
+
+  <!-- ---------- inicio ---------- -->
+  <section class="screen is-active" data-screen="home">
+    <div class="home-inner">
+      <div class="logo">
+        <span class="logo-mark">≈</span>
+        <span class="logo-word">Longitud</span>
+        <span class="logo-word">de onda</span>
+      </div>
+      <p class="explainer">Un espectro entre dos extremos, una pista y una aguja. Adivina dónde cae.</p>
+      <div class="home-right">
+        <button class="btn-start" id="btnNew">Empezar partida</button>
+        <button class="btn-alt" id="btnRules"><span class="ba-ico">?</span> Cómo se juega</button>
+      </div>
+      <p class="home-foot">2–4 EQUIPOS · UN MÓVIL QUE SE PASA</p>
+    </div>
+  </section>
+
+  <!-- ---------- preparación ---------- -->
+  <section class="screen" data-screen="setup">
+    <div class="head">
+      <span class="label">Nueva partida</span>
+      <h2>Prepara la mesa</h2>
+    </div>
+    <div class="settings">
+      <div class="srow">
+        <span class="rl">Equipos</span>
+        <div class="seg" id="segTeams" role="group" aria-label="Número de equipos">
+          <button data-v="2">2</button>
+          <button data-v="3">3</button>
+          <button data-v="4">4</button>
+        </div>
+      </div>
+      <div id="names"></div>
+      <div class="srow">
+        <span class="rl">Se juega a</span>
+        <div class="seg" id="segTarget" role="group" aria-label="Puntos para ganar">
+          <button data-v="6">6</button>
+          <button data-v="8">8</button>
+          <button data-v="10">10</button>
+          <button data-v="12">12</button>
+        </div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn-start" id="btnStart">Empezar</button>
+      <button class="btn-alt" id="btnBack">Atrás</button>
+    </div>
+  </section>
+
+  <!-- ---------- el psíquico ve la banda ---------- -->
+  <section class="screen" data-screen="clue">
+    <div class="head">
+      <span class="label" id="clueKicker">Ronda 1</span>
+      <h2>Dónde cae</h2>
+    </div>
+    <div class="board">
+      <div class="poles"><span id="cluePoleA"></span><span id="cluePoleB"></span></div>
+      <div class="track">
+        <div class="zone z-edge" id="clueEdge"></div>
+        <div class="zone z-mid" id="clueMid"></div>
+        <div class="zone z-core" id="clueCore"></div>
+        <div class="pin" id="cluePin"></div>
+      </div>
+      <div class="legend"><i class="k4"></i>4<i class="k3"></i>3<i class="k2"></i>2</div>
+    </div>
+    <p class="explainer small">Escribe una pista que caiga dentro de la banda. Que no la vea nadie más.</p>
+    <input class="clue-input" id="clueInput" type="text" maxlength="60" autocomplete="off"
+           autocapitalize="sentences" placeholder="Tu pista…" aria-label="Tu pista">
+    <div class="actions">
+      <button class="pill" id="btnClueDone" disabled>Pasa el móvil</button>
+    </div>
+  </section>
+
+  <!-- ---------- adivinan ---------- -->
+  <section class="screen" data-screen="guess">
+    <div class="head">
+      <span class="label" id="guessKicker">Ronda 1</span>
+      <blockquote class="clue" id="guessClue"></blockquote>
+    </div>
+    <div class="board">
+      <div class="poles"><span id="guessPoleA"></span><span id="guessPoleB"></span></div>
+      <div class="track interactive" id="dial" tabindex="0" role="slider"
+           aria-label="Aguja" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+        <div class="zone z-edge" id="guessEdge" hidden></div>
+        <div class="zone z-mid" id="guessMid" hidden></div>
+        <div class="zone z-core" id="guessCore" hidden></div>
+        <div class="needle" id="needle"></div>
+      </div>
+    </div>
+    <p class="explainer small">Arrastra la aguja hasta donde creáis que cae la pista.</p>
+    <div class="actions">
+      <button class="pill" id="btnLock">¡Aquí!</button>
+    </div>
+  </section>
+
+  <!-- ---------- revelación ---------- -->
+  <section class="screen" data-screen="reveal">
+    <div class="res-hero">
+      <span class="label" id="gainLabel">Puntos</span>
+      <h1 class="gain" id="gain">+3</h1>
+      <p class="gain-line" id="gainLine"></p>
+    </div>
+    <div class="board">
+      <div class="poles"><span id="revPoleA"></span><span id="revPoleB"></span></div>
+      <div class="track">
+        <div class="zone z-edge" id="revEdge"></div>
+        <div class="zone z-mid" id="revMid"></div>
+        <div class="zone z-core" id="revCore"></div>
+        <div class="needle locked" id="revNeedle"></div>
+      </div>
+      <p class="detail" id="revDetail"></p>
+    </div>
+    <blockquote class="clue small" id="revClue"></blockquote>
+    <div class="actions">
+      <button class="pill" id="btnNext">Siguiente ronda</button>
+      <button class="btn-alt" id="btnUndo">Deshacer</button>
+    </div>
+  </section>
+
+  <!-- ---------- final ---------- -->
+  <section class="screen" data-screen="win">
+    <div class="res-hero">
+      <span class="label">Fin de la partida</span>
+      <h1 id="winTitle">Gana <span>Equipo 1</span></h1>
+      <p id="winSub"></p>
+    </div>
+    <div class="rank-list" id="winBoard"></div>
+    <div class="actions">
+      <button class="pill" id="btnAgain">Otra partida</button>
+      <button class="btn-alt" id="btnHome">Volver al inicio</button>
+    </div>
+  </section>
+
+</main>
+
+<!-- ---------- pasa el móvil ---------- -->
+<div class="pass-overlay" id="handoff" hidden>
+  <span class="po-kicker" id="handoffKicker">RONDA 1</span>
+  <span class="po-name" id="handoffName">Equipo 1</span>
+  <p class="po-sub">Solo tu equipo mira ahora. Pasa el móvil y pulsa cuando estéis solos.</p>
+  <button class="po-ok" id="handoffGo">Soy el psíquico</button>
+</div>
+
+<!-- ---------- reglas ---------- -->
+<div class="sheet-wrap" id="rules" hidden>
+  <div class="sheet-back" id="sheetBack"></div>
+  <div class="sheet">
+    <div class="grab"></div>
+    <h3>Cómo se juega</h3>
+    <div class="sheet-list">
+      <ol class="rules">
+        <li>Un equipo hace de <b>psíquico</b>. Solo él mira la pantalla: ve los dos extremos del espectro y una banda escondida.</li>
+        <li>Escribe una pista que caiga <b>dentro de la banda</b> y pasa el móvil.</li>
+        <li>El resto ve el espectro y la pista, pero no la banda. Arrastra la aguja hasta donde crea que cae.</li>
+        <li>Se revela: <b>4 puntos</b> si dais en el centro, <b>3</b> en el medio, <b>2</b> en el borde y <b>0</b> si os salís.</li>
+        <li>Gana el primero que llega a los puntos elegidos.</li>
+      </ol>
+      <p class="po-warn">Una pista puede ser una palabra, una frase o un nombre. Cuanto más rara, más difícil.</p>
+    </div>
+    <button class="btn-start" id="btnCloseRules">Entendido</button>
+  </div>
+</div>
+
+<script src="spectra.js"></script>
+<script src="logic.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
